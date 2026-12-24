@@ -63,7 +63,10 @@ app.Run();
 ```text
 namespace Api.Middleware;
 
-public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
+public class ExceptionHandlingMiddleware(
+    RequestDelegate next,
+    ILogger<ExceptionHandlingMiddleware> logger,
+    IHostEnvironment environment)
 {
     public async Task InvokeAsync(HttpContext context)
     {
@@ -79,7 +82,7 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
             {
                 Success = false,
                 Message = "An unexpected error occurred.",
-                Errors = app.Environment.IsDevelopment() ? new[] { ex.Message } : null
+                Errors = environment.IsDevelopment() ? new[] { ex.Message } : null
             });
         }
     }

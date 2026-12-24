@@ -57,8 +57,14 @@ public class UserRepository(IDbConnection connection) : IUserRepository
 
     public async Task<int> CreateAsync(User user)
     {
-        // 回傳新產生的 ID（需 SQL 包含 RETURNING 子句）
-        return await connection.ExecuteScalarAsync<int>(UserSql.Insert, user);
+        // RETURNING ... INTO 的結果要用 Output 參數接收，ExecuteScalar 拿不到
+        var parameters = new DynamicParameters();
+        parameters.Add("Name", user.Name);
+        parameters.Add("Email", user.Email);
+        parameters.Add("NewId", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+        await connection.ExecuteAsync(UserSql.Insert, parameters);
+        return parameters.Get<int>("NewId");
     }
 
     public async Task<bool> UpdateAsync(User user)
@@ -95,11 +101,11 @@ public static class UserSql
         WHERE ID = :Id
         """;
 
-    // RETURNING INTO 可取得新插入的 ID
+    // RETURNING INTO 將新 ID 寫入 Output 參數 :NewId
     public const string Insert = """
         INSERT INTO USERS (NAME, EMAIL, CREATED_AT)
         VALUES (:Name, :Email, SYSDATE)
-        RETURNING ID INTO :Id
+        RETURNING ID INTO :NewId
         """;
 
     public const string Update = """

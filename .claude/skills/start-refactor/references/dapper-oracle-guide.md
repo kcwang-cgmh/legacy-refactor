@@ -80,7 +80,14 @@ public async Task<User?> GetByIdAsync(int id)
 ```csharp
 public async Task<int> CreateAsync(User user)
 {
-    return await _connection.ExecuteAsync(UserSql.Insert, user);
+    // RETURNING ... INTO 的結果要用 Output 參數接收，ExecuteScalar 拿不到
+    var parameters = new DynamicParameters();
+    parameters.Add("Name", user.Name);
+    parameters.Add("Email", user.Email);
+    parameters.Add("NewId", dbType: DbType.Int32, direction: ParameterDirection.Output);
+
+    await _connection.ExecuteAsync(UserSql.Insert, parameters);
+    return parameters.Get<int>("NewId");
 }
 
 public async Task<bool> UpdateAsync(User user)
@@ -119,6 +126,7 @@ public static class UserSql
     public const string Insert = """
         INSERT INTO USERS (NAME, EMAIL, CREATED_AT)
         VALUES (:Name, :Email, SYSDATE)
+        RETURNING ID INTO :NewId
         """;
 
     public const string Update = """
@@ -139,8 +147,10 @@ public static class UserSql
 var parameters = new DynamicParameters();
 parameters.Add("Name", name, DbType.String);
 parameters.Add("Email", email, DbType.String);
+parameters.Add("NewId", dbType: DbType.Int32, direction: ParameterDirection.Output);
 
 await _connection.ExecuteAsync(UserSql.Insert, parameters);
+var newId = parameters.Get<int>("NewId");
 ```
 
 ## Stored Procedure 呼叫
