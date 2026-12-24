@@ -2,7 +2,7 @@
 applyTo: "refactored-project/**/*.cs"
 ---
 
-# .NET 8 / C# 12 Coding Conventions
+# .NET 10 / C# 14 Coding Conventions
 
 ## Language Features
 

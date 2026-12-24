@@ -92,7 +92,7 @@ find legacy-codes/ -name "packages.config"
 grep -r "PackageReference" legacy-codes/ --include="*.csproj"
 ```
 
-Map each dependency to its .NET 8 equivalent. See references/common-dependencies.md for the mapping table.
+Map each dependency to its .NET 10 equivalent. See references/common-dependencies.md for the mapping table.
 
 ### Step 4: Identify Data Access Patterns
 
@@ -185,7 +185,7 @@ The final report is written to: `docs/{project-name}/analysis-report.md`
 
 | 工具 | 安裝方式 | 備註 |
 | --- | --- | --- |
-| .NET 8 SDK | `winget install Microsoft.DotNet.SDK.8` 或 https://dotnet.microsoft.com/download/dotnet/8.0 | 必要 |
+| .NET 10 SDK | `winget install Microsoft.DotNet.SDK.10` 或 https://dotnet.microsoft.com/download/dotnet/10.0 | 必要 |
 | Git | `winget install Git.Git` 或 https://git-scm.com/downloads | 必要 |
 | EF Core CLI | `dotnet tool install --global dotnet-ef` | 資料庫遷移時需要 |
 | Node.js + npm | `winget install OpenJS.NodeJS.LTS` 或 https://nodejs.org/ | 僅在使用 React/Vue 前端時需要 |

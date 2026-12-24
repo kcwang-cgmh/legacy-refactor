@@ -1,11 +1,11 @@
 ---
 name: start-refactor
-description: 執行 .NET 8 遷移，逐階段建立新專案並使用 TDD 流程遷移功能，搭配 Dapper 和 Oracle
+description: 執行 .NET 10 遷移，逐階段建立新專案並使用 TDD 流程遷移功能，搭配 Dapper 和 Oracle
 ---
 
 # Migration Executor
 
-Execute the migration plan phase by phase, creating new .NET 8 projects and migrating features.
+Execute the migration plan phase by phase, creating new .NET 10 projects and migrating features.
 
 ## References
 
@@ -53,7 +53,7 @@ git --version
 
 | Tool | Check Command | Minimum Version | Install Guide |
 | --- | --- | --- | --- |
-| .NET 8 SDK | `dotnet --list-sdks` | 8.0.x | <https://dotnet.microsoft.com/download/dotnet/8.0> |
+| .NET 10 SDK | `dotnet --list-sdks` | 10.0.x | <https://dotnet.microsoft.com/download/dotnet/10.0> |
 | Git | `git --version` | any | <https://git-scm.com/downloads> |
 
 #### Conditionally Required (based on migration plan)
@@ -66,9 +66,9 @@ git --version
 
 If missing tools are detected:
 
-1. **.NET 8 SDK missing** → Show install instructions and STOP:
-    - Windows: `winget install Microsoft.DotNet.SDK.8`
-    - Or download from <https://dotnet.microsoft.com/download/dotnet/8.0>
+1. **.NET 10 SDK missing** → Show install instructions and STOP:
+    - Windows: `winget install Microsoft.DotNet.SDK.10`
+    - Or download from <https://dotnet.microsoft.com/download/dotnet/10.0>
     - Ask user to restart terminal after installation
 
 2. **Node.js missing** (only if plan uses JS frontend) → Show install instructions:
@@ -235,7 +235,7 @@ All scaffold commands should be executed inside `refactored-projects/{project-na
 
 ```
 refactored-projects/{project-name}/
-├── {SolutionName}.sln
+├── {SolutionName}.slnx
 ├── src/
 │   ├── {SolutionName}.Api/          ← WebAPI 專案
 │   └── {SolutionName}.Web/          ← MVC 或 Blazor 前端
@@ -244,8 +244,9 @@ refactored-projects/{project-name}/
 ```
 
 ```bash
+dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature   # 鎖定 .NET 10 SDK
 dotnet new sln -n {SolutionName} -o .
-dotnet new webapi -n {SolutionName}.Api -o src/{SolutionName}.Api/
+dotnet new webapi -n {SolutionName}.Api -o src/{SolutionName}.Api/ --no-openapi
 dotnet new mvc -n {SolutionName}.Web -o src/{SolutionName}.Web/   # 或 blazor
 dotnet new xunit -n {SolutionName}.Api.Tests -o tests/{SolutionName}.Api.Tests/
 dotnet sln add src/{SolutionName}.Api/{SolutionName}.Api.csproj
@@ -259,7 +260,7 @@ dotnet sln add tests/{SolutionName}.Api.Tests/{SolutionName}.Api.Tests.csproj
 
 ```
 refactored-projects/{project-name}/
-├── {SolutionName}.sln               ← 僅含後端 + 測試
+├── {SolutionName}.slnx              ← 僅含後端 + 測試
 ├── src/
 │   └── {SolutionName}.Api/
 ├── tests/
@@ -270,8 +271,9 @@ refactored-projects/{project-name}/
 ```
 
 ```bash
+dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature   # 鎖定 .NET 10 SDK
 dotnet new sln -n {SolutionName} -o .
-dotnet new webapi -n {SolutionName}.Api -o src/{SolutionName}.Api/
+dotnet new webapi -n {SolutionName}.Api -o src/{SolutionName}.Api/ --no-openapi
 dotnet new xunit -n {SolutionName}.Api.Tests -o tests/{SolutionName}.Api.Tests/
 dotnet sln add src/{SolutionName}.Api/{SolutionName}.Api.csproj
 dotnet sln add tests/{SolutionName}.Api.Tests/{SolutionName}.Api.Tests.csproj
@@ -297,9 +299,9 @@ cd src/{SolutionName}.Api
 dotnet add package Dapper
 dotnet add package Oracle.ManagedDataAccess.Core
 dotnet add package FluentValidation.AspNetCore
-dotnet add package Serilog.AspNetCore
+dotnet add package Serilog.AspNetCore --version "10.*"
 dotnet add package Serilog.Sinks.Console
-dotnet add package Swashbuckle.AspNetCore
+dotnet add package Swashbuckle.AspNetCore --version "10.*"
 ```
 
 - Add test project references:
@@ -308,7 +310,7 @@ dotnet add package Swashbuckle.AspNetCore
 cd tests/{SolutionName}.Api.Tests
 dotnet add reference ../../src/{SolutionName}.Api/{SolutionName}.Api.csproj
 dotnet add package Moq
-dotnet add package Microsoft.AspNetCore.Mvc.Testing
+dotnet add package Microsoft.AspNetCore.Mvc.Testing --version "10.*"
 ```
 
 #### Scaffold Review Checkpoint

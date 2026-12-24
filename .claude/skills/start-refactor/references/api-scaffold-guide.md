@@ -3,7 +3,8 @@
 ## Step 1: Create Project
 
 ```bash
-dotnet new webapi -n Api -o api/ --use-controllers
+dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature   # 鎖定 .NET 10 SDK
+dotnet new webapi -n Api -o api/ --use-controllers --no-openapi
 dotnet new sln -n LegacyRefactor -o .
 dotnet sln add api/Api.csproj
 ```
@@ -15,10 +16,13 @@ cd api
 dotnet add package Dapper
 dotnet add package Oracle.ManagedDataAccess.Core
 dotnet add package FluentValidation.AspNetCore
-dotnet add package Serilog.AspNetCore
+dotnet add package Serilog.AspNetCore --version "10.*"
 dotnet add package Serilog.Sinks.Console
-dotnet add package Swashbuckle.AspNetCore
+dotnet add package Swashbuckle.AspNetCore --version "10.*"
 ```
+
+> 套件主版號須與目標框架一致：未指定版本時會安裝到 .NET 11 用的 11.x，導致版本衝突或無法建置。
+> `--no-openapi` 用於避免內建 OpenAPI 套件與 Swashbuckle 重複。
 
 ## Step 3: Create Folder Structure
 
@@ -45,7 +49,7 @@ See [code-templates/program-cs.md](code-templates/program-cs.md) for the full te
 dotnet new xunit -n Api.Tests -o api.Tests/
 dotnet add api.Tests/ reference api/
 dotnet add api.Tests/ package Moq
-dotnet add api.Tests/ package Microsoft.AspNetCore.Mvc.Testing
+dotnet add api.Tests/ package Microsoft.AspNetCore.Mvc.Testing --version "10.*"
 dotnet sln add api.Tests/Api.Tests.csproj
 mkdir -p api.Tests/Controllers api.Tests/Services api.Tests/Fixtures
 ```

@@ -8,7 +8,7 @@
 
 ## Project Context
 
-本專案協助團隊將 .NET Framework 舊專案遷移至 .NET 8。工作流程分三步驟：
+本專案協助團隊將 .NET Framework 舊專案遷移至 .NET 10。工作流程分三步驟：
 
 1. `/analyze-legacy` — 分析 legacy-codes/ 中的舊專案，產出分析報告
 2. `/plan-refactor` — 根據分析報告產出遷移計畫
@@ -22,12 +22,13 @@
 | `docs/{project-name}/analysis-report.md` | 分析報告（由 /analyze-legacy 產出，按專案分類） |
 | `docs/{project-name}/migration-plan.md` | 遷移計畫（由 /plan-refactor 產出，按專案分類） |
 | `docs/{project-name}/.migration-progress.json` | 遷移進度追蹤（由 /start-refactor 管理） |
-| `refactored-projects/{project-name}/` | 遷移後的新 .NET 8 專案 |
+| `refactored-projects/{project-name}/` | 遷移後的新 .NET 10 專案 |
 
 ## Development Commands
 
 ```bash
-dotnet new webapi -n Api -o api/          # 建立 WebAPI 專案
+dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature   # 鎖定 .NET 10 SDK
+dotnet new webapi -n Api -o api/ --no-openapi          # 建立 WebAPI 專案
 dotnet new mvc -n Web -o web/             # 建立 MVC 前端專案
 dotnet new sln -n LegacyRefactor          # 建立 Solution
 dotnet sln add api/ web/                  # 加入專案到 Solution
@@ -44,7 +45,8 @@ dotnet add api.Tests/ reference api/         # 加入 API 專案參考
 
 ### MUST (Non-negotiable)
 
-- Target framework MUST be `net8.0`
+- Target framework MUST be `net10.0`
+- Framework-coupled packages (`Microsoft.AspNetCore.*`, `Microsoft.Extensions.*`, `Serilog.AspNetCore`, `Swashbuckle.AspNetCore`) MUST be pinned to `10.*`
 - API MUST use ASP.NET Core WebAPI (Controller-based or Minimal API)
 - All data access MUST use Dapper with `Oracle.ManagedDataAccess.Core`, following Repository Pattern
 - MUST NOT use Entity Framework Core — incompatible with the project Oracle database
@@ -94,7 +96,7 @@ dotnet add api.Tests/ reference api/         # 加入 API 專案參考
 
 在執行任何 `dotnet` 或 `npm` 指令前，請先確認以下工具已安裝且版本正確：
 
-- **.NET 8 SDK** — 執行 `dotnet --list-sdks`，確認輸出包含 `8.x` 版本
+- **.NET 10 SDK** — 執行 `dotnet --list-sdks`，確認輸出包含 `10.x` 版本
 - **Git** — 執行 `git --version`，確認已安裝
 - **Node.js + npm**（僅當 `web/package.json` 存在時需要）— 執行 `node --version` 及 `npm --version`
 

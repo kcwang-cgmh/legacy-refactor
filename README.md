@@ -1,6 +1,6 @@
 # Legacy Code Refactoring Framework
 
-AI 協作遷移框架 — 透過 VS Code Copilot Chat 的 slash commands，將 .NET Framework 舊專案遷移至 .NET 8。
+AI 協作遷移框架 — 透過 VS Code Copilot Chat 的 slash commands，將 .NET Framework 舊專案遷移至 .NET 10。
 
 ## 前置準備
 
@@ -8,7 +8,7 @@ AI 協作遷移框架 — 透過 VS Code Copilot Chat 的 slash commands，將 .
 | --- | --- | --- |
 | VS Code | [下載](https://code.visualstudio.com/) | 主要編輯器 |
 | GitHub Copilot Chat 擴充套件 | VS Code Extensions 搜尋 `GitHub Copilot Chat` 安裝 | 需要 GitHub Copilot 訂閱 |
-| .NET 8 SDK | `winget install Microsoft.DotNet.SDK.8` 或[下載](https://dotnet.microsoft.com/download/dotnet/8.0) | 必要 |
+| .NET 10 SDK | `winget install Microsoft.DotNet.SDK.10` 或[下載](https://dotnet.microsoft.com/download/dotnet/10.0) | 必要 |
 | Git | `winget install Git.Git` 或[下載](https://git-scm.com/downloads) | 必要 |
 | Node.js + npm | `winget install OpenJS.NodeJS.LTS` 或[下載](https://nodejs.org/) | 僅 React/Vue/Angular 前端需要 |
 | Legacy Refactor Helper 擴充套件 | 見下方「安裝 VS Code 擴充套件」 | 提供側邊欄 GUI 操作介面 |
@@ -16,7 +16,7 @@ AI 協作遷移框架 — 透過 VS Code Copilot Chat 的 slash commands，將 .
 安裝完成後，在終端機確認：
 
 ```bash
-dotnet --version    # 應顯示 8.x
+dotnet --list-sdks  # 應包含 10.x
 git --version
 ```
 
@@ -64,7 +64,7 @@ legacy-codes/
 
 ### 3. 執行遷移
 
-3. **`/start-refactor`** — 依照計畫逐階段建立 .NET 8 新專案，使用 TDD 流程遷移每個功能
+3. **`/start-refactor`** — 依照計畫逐階段建立 .NET 10 新專案，使用 TDD 流程遷移每個功能
 
 每個功能遷移完成後會自動 commit，並記錄進度到 `docs/{專案名稱}/.migration-progress.json`。下次開啟新的 Copilot Chat session 時，輸入 `/start-refactor` 即可從斷點繼續。
 

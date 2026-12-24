@@ -7,7 +7,7 @@
 ## 前置要求
 
 確保已安裝以下工具：
-- .NET 8 SDK 或更新版本
+- .NET 10 SDK
 - Git 2.30 或更新版本
 - 文本編輯器或 IDE（Visual Studio Code、Visual Studio 等）
 
@@ -82,9 +82,9 @@ Thumbs.db
 在 refactored-project 根目錄建立 `README.md` 檔案：
 
 ```markdown
-# {SolutionName} - .NET 8 Migration Project
+# {SolutionName} - .NET 10 Migration Project
 
-本項目是從 .NET Framework 遷移至 .NET 8 的新專案。
+本項目是從 .NET Framework 遷移至 .NET 10 的新專案。
 
 ## 結構
 
@@ -114,8 +114,9 @@ Thumbs.db
 ### 情境 A：前後端皆為 .NET（MVC / Blazor）
 
 ```bash
+dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature   # 鎖定 .NET 10 SDK
 dotnet new sln -n {SolutionName} -o .
-dotnet new webapi -n {SolutionName}.Api -o src/{SolutionName}.Api/
+dotnet new webapi -n {SolutionName}.Api -o src/{SolutionName}.Api/ --no-openapi
 dotnet new mvc -n {SolutionName}.Web -o src/{SolutionName}.Web/   # 或 blazor
 dotnet new xunit -n {SolutionName}.Api.Tests -o tests/{SolutionName}.Api.Tests/
 dotnet sln add src/{SolutionName}.Api/{SolutionName}.Api.csproj
@@ -131,8 +132,9 @@ The template "Solution File" was created successfully.
 ### 情境 B：後端為 .NET，前端為 React / Vue
 
 ```bash
+dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature   # 鎖定 .NET 10 SDK
 dotnet new sln -n {SolutionName} -o .
-dotnet new webapi -n {SolutionName}.Api -o src/{SolutionName}.Api/
+dotnet new webapi -n {SolutionName}.Api -o src/{SolutionName}.Api/ --no-openapi
 dotnet new xunit -n {SolutionName}.Api.Tests -o tests/{SolutionName}.Api.Tests/
 dotnet sln add src/{SolutionName}.Api/{SolutionName}.Api.csproj
 dotnet sln add tests/{SolutionName}.Api.Tests/{SolutionName}.Api.Tests.csproj
@@ -155,7 +157,7 @@ git commit -m "chore(project): 初始化 {SolutionName} 遷移專案結構"
  N files changed, N insertions(+)
  create mode .gitignore
  create mode README.md
- create mode {SolutionName}.sln
+ create mode {SolutionName}.slnx
 ```
 
 ## 驗證初始化
@@ -182,7 +184,7 @@ refactored-project/
 ├── .git/
 ├── .gitignore
 ├── README.md
-└── {SolutionName}.sln
+└── {SolutionName}.slnx
 ```
 
 ### 預期目錄結構（情境 B）
@@ -199,7 +201,7 @@ refactored-project/
 ├── .git/
 ├── .gitignore
 ├── README.md
-└── {SolutionName}.sln
+└── {SolutionName}.slnx
 ```
 
 初始化完成後，可執行 start-refactor SKILL。

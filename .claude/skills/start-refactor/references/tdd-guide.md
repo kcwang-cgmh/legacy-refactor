@@ -11,7 +11,7 @@ dotnet add api.Tests/ reference api/
 
 # 安裝 Mock 和整合測試套件
 dotnet add api.Tests/ package Moq
-dotnet add api.Tests/ package Microsoft.AspNetCore.Mvc.Testing
+dotnet add api.Tests/ package Microsoft.AspNetCore.Mvc.Testing --version "10.*"
 
 # 加入 Solution
 dotnet sln add api.Tests/Api.Tests.csproj
@@ -25,7 +25,7 @@ mkdir -p api.Tests/Controllers api.Tests/Services api.Tests/Fixtures
 ```text
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
   </PropertyGroup>
@@ -34,7 +34,7 @@ mkdir -p api.Tests/Controllers api.Tests/Services api.Tests/Fixtures
     <PackageReference Include="xunit" Version="2.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
     <PackageReference Include="Moq" Version="4.*" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.*" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.*" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\api\Api.csproj" />

@@ -2,7 +2,7 @@
 
 建立 `refactored-project/.editorconfig`，確保整個新專案的程式碼風格一致。
 
-此設定與 `dotnet8-conventions.instructions.md` 規則對齊。
+此設定與 `dotnet10-conventions.instructions.md` 規則對齊。
 
 ## 建立指令
 
