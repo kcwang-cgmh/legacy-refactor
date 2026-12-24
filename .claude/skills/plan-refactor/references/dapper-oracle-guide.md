@@ -13,6 +13,9 @@ dotnet add package Oracle.ManagedDataAccess.Core
 ## DI 註冊（Program.cs）
 
 ```text
+// 讓 Dapper 將底線欄位（CREATED_AT）對應到 PascalCase 屬性（CreatedAt）
+DefaultTypeMap.MatchNamesWithUnderscores = true;
+
 // 注入 IDbConnection（Scoped — 每個 Request 一個連線）
 builder.Services.AddScoped<IDbConnection>(_ =>
     new OracleConnection(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -224,7 +227,9 @@ Dapper 不內建 bulk 功能。大量寫入建議：
 
 ### Column 名稱對應
 
-Oracle 欄位名稱通常為大寫（如 `USER_ID`），Dapper 預設不區分大小寫對應 C# 屬性名稱，但若欄位名稱含底線（snake_case），需使用以下方式之一：
+Oracle 欄位名稱通常為大寫（如 `USER_ID`），Dapper 預設不區分大小寫對應 C# 屬性名稱，但**不會**自動處理底線，而且對應不到時不會報錯，屬性只會是預設值（例如日期變成 `0001-01-01`）。
 
-1. 在 POCO 屬性加 `[Column("USER_ID")]`（需引用 `System.ComponentModel.DataAnnotations.Schema`）
-2. 或在 SQL 中使用別名：`SELECT USER_ID AS UserId FROM ...`
+1. 底線欄位（`USER_ID` → `UserId`）：啟動時設定 `DefaultTypeMap.MatchNamesWithUnderscores = true;`（見上方 DI 註冊）
+2. 欄位與屬性名稱完全不同：在 SQL 中使用別名，例如 `SELECT EMP_NM AS Name FROM ...`
+
+> ⚠️ Dapper 不支援 `[Column("...")]` attribute，加了也不會生效。

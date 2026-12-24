@@ -114,6 +114,7 @@ public record ApiResponse<T>(
 ```text
 using System.Data;
 using Api.Data.Repositories;
+using Dapper;
 using Oracle.ManagedDataAccess.Client;
 
 namespace Api.Extensions;
@@ -123,6 +124,9 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddApplicationServices(
         this IServiceCollection services, IConfiguration configuration)
     {
+        // 讓 Dapper 將底線欄位（CREATED_AT）對應到 PascalCase 屬性（CreatedAt）
+        DefaultTypeMap.MatchNamesWithUnderscores = true;
+
         // Oracle IDbConnection
         services.AddScoped<IDbConnection>(_ =>
             new OracleConnection(configuration.GetConnectionString("DefaultConnection")));

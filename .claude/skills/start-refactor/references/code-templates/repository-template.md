@@ -127,6 +127,7 @@ public static class UserSql
 ```text
 using System.Data;
 using Api.Data.Repositories;
+using Dapper;
 using Oracle.ManagedDataAccess.Client;
 
 namespace Api.Extensions;
@@ -136,6 +137,9 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddApplicationServices(this IServiceCollection services,
         IConfiguration configuration)
     {
+        // 讓 Dapper 將底線欄位（CREATED_AT）對應到 PascalCase 屬性（CreatedAt）
+        DefaultTypeMap.MatchNamesWithUnderscores = true;
+
         // Oracle 連線（Scoped = 每個 Request 一個連線）
         services.AddScoped<IDbConnection>(_ =>
             new OracleConnection(configuration.GetConnectionString("DefaultConnection")));
@@ -164,6 +168,6 @@ var service = new UserService(mockRepo.Object);
 
 ## 注意事項
 
-- Column 名稱大寫時，可用 `[Column("COLUMN_NAME")]` 或 SQL 別名對應 C# 屬性
+- 底線欄位（`CREATED_AT` → `CreatedAt`）靠 `DefaultTypeMap.MatchNamesWithUnderscores = true` 自動對應；名稱完全不同時用 SQL 別名。Dapper 不支援 `[Column]`
 - 若需 Transaction，在 DI 時改用 `OracleConnection` 具體型別，並手動呼叫 `connection.Open()`
 - 複雜查詢（JOIN 多表）可用 Dapper 的 `Multi-mapping`（`splitOn` 參數）
