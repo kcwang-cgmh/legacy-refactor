@@ -5,12 +5,12 @@ Use this template to generate `docs/migration-plan.md`. Replace all `{placeholde
 ---
 
 ```text
-# .NET 8 遷移計畫
+# .NET 10 遷移計畫
 
 > 產出日期：{date}
 > 專案名稱：{project_name}
 > 來源框架：.NET Framework {version} ({WinForms/WebForms/MVC})
-> 目標框架：.NET 8
+> 目標框架：.NET 10
 
 ---
 
@@ -20,7 +20,7 @@ Use this template to generate `docs/migration-plan.md`. Replace all `{placeholde
 
 ┌─────────────┐     ┌─────────────┐
 │   Frontend   │────▶│   WebAPI     │
-│  {framework} │     │  .NET 8      │
+│  {framework} │     │  .NET 10     │
 │  + Tailwind  │     │  Controllers │
 └─────────────┘     └──────┬──────┘
                            │
@@ -42,7 +42,7 @@ Use this template to generate `docs/migration-plan.md`. Replace all `{placeholde
 
 | 層級 | 技術 | 選擇理由 |
 | --- | --- | --- |
-| **API** | ASP.NET Core 8 WebAPI | {理由} |
+| **API** | ASP.NET Core 10 WebAPI | {理由} |
 | **Frontend** | {ASP.NET Core MVC / React / Vue / Blazor} + TailwindCSS | {理由} |
 | **資料存取** | Dapper + Oracle.ManagedDataAccess.Core | 與現有 Oracle 資料庫相容 |
 | **Database** | Oracle | 沿用現有資料庫 |
@@ -57,7 +57,7 @@ Use this template to generate `docs/migration-plan.md`. Replace all `{placeholde
 
 | 工具 | 版本需求 | 安裝方式 | 備註 |
 | --- | --- | --- | --- |
-| .NET 8 SDK | >= 8.0 | `winget install Microsoft.DotNet.SDK.8` | 必要 |
+| .NET 10 SDK | 10.0.x | `winget install Microsoft.DotNet.SDK.10` | 必要 |
 | Node.js | >= 18 LTS | `winget install OpenJS.NodeJS.LTS` | {僅在使用 React/Vue 前端時需要，否則移除此列} |
 | Git | any | `winget install Git.Git` | 建議 |
 

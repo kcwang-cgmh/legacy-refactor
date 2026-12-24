@@ -8,7 +8,7 @@ import { ThinkingLogger } from '../helpers/thinkingLogger';
 const SYSTEM_PROMPT = `你是一位 .NET 現代化遷移專家。你的任務是根據分析報告，產出一份完整的繁體中文 Markdown 遷移計畫。
 
 遷移計畫應包含：
-1. 目標架構（.NET 8 Web API + 前端框架建議）
+1. 目標架構（.NET 10 Web API + 前端框架建議）
 2. 遷移階段規劃（Phase 1, 2, 3...）
 3. 每個階段的具體任務與預估工作量
 4. API 端點設計

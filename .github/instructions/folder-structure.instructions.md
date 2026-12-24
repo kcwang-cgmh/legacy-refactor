@@ -1,5 +1,5 @@
 ---
-applyTo: "refactored-project/**/*.{cs,csproj,sln,json,tsx,ts}"
+applyTo: "refactored-project/**/*.{cs,csproj,sln,slnx,json,tsx,ts}"
 ---
 
 # Project Folder Structure Conventions

@@ -76,7 +76,7 @@ Use this template to generate `docs/analysis-report.md`. Replace all `{placehold
 
 ## 5. 相依套件分析
 
-| 套件名稱 | 目前版本 | .NET 8 對應 | 狀態 |
+| 套件名稱 | 目前版本 | .NET 10 對應 | 狀態 |
 | --- | --- | --- | --- |
 | {package} | {version} | {equivalent or alternative} | ✅ 可用 / ⚠️ 需替代 / ❌ 已棄用 |
 

@@ -2,13 +2,13 @@
 applyTo: "refactored-project/api/**,refactored-project/web/**,legacy-codes/**"
 ---
 
-# .NET Framework → .NET 8 Migration Patterns
+# .NET Framework → .NET 10 Migration Patterns
 
 ## WinForms Migration
 
 WinForms 應用的 UI 邏輯無法直接遷移，需拆分為 API + 前端重新設計。
 
-| Legacy (WinForms) | Modern (.NET 8) |
+| Legacy (WinForms) | Modern (.NET 10) |
 |---|---|
 | `Form` class | API Controller + frontend page/component |
 | `Button_Click` event handler | API endpoint + frontend event handler |
@@ -32,7 +32,7 @@ WinForms 應用的 UI 邏輯無法直接遷移，需拆分為 API + 前端重新
 
 ## WebForms Migration
 
-| Legacy (WebForms) | Modern (.NET 8) |
+| Legacy (WebForms) | Modern (.NET 10) |
 |---|---|
 | `.aspx` page + `.aspx.cs` code-behind | Controller action + Razor view (or SPA component) |
 | `Page_Load` | Controller action method |
@@ -61,7 +61,7 @@ WinForms 應用的 UI 邏輯無法直接遷移，需拆分為 API + 前端重新
 
 ## ASP.NET MVC (Framework) Migration
 
-| Legacy (MVC 5) | Modern (.NET 8) |
+| Legacy (MVC 5) | Modern (.NET 10) |
 |---|---|
 | `Global.asax` + `Application_Start` | `Program.cs` with `WebApplicationBuilder` |
 | `RouteConfig.RegisterRoutes()` | `app.MapControllers()` + attribute routing |

@@ -1,11 +1,11 @@
 ---
 name: plan-refactor
-description: 根據分析報告產出 .NET 8 遷移計畫，包含 API 設計、前端建議、資料遷移方案
+description: 根據分析報告產出 .NET 10 遷移計畫，包含 API 設計、前端建議、資料遷移方案
 ---
 
 # Migration Plan Generator
 
-Generate a phased migration plan from .NET Framework to .NET 8 based on the analysis report.
+Generate a phased migration plan from .NET Framework to .NET 10 based on the analysis report.
 
 ## References
 
@@ -36,7 +36,7 @@ Read `docs/{project-name}/analysis-report.md` thoroughly. Extract:
 - Project type (WinForms/WebForms/MVC)
 - Feature inventory with complexity and priority
 - Data access patterns
-- Dependencies and their .NET 8 equivalents
+- Dependencies and their .NET 10 equivalents
 - Migration challenges
 
 ### Step 2: Recommend Frontend Framework

@@ -2,7 +2,7 @@
 
 ## ORM & Data Access
 
-| Legacy Package | .NET 8 Equivalent | Notes |
+| Legacy Package | .NET 10 Equivalent | Notes |
 | --- | --- | --- |
 | EntityFramework (6.x) | ~~Microsoft.EntityFrameworkCore~~ | ⛔ 不使用 — 與本專案 Oracle 資料庫不相容 |
 | Dapper | **Dapper** ✅ 首選方案 | 相對專案原始 ADO.NET 代碼，直接擴展 |
@@ -11,7 +11,7 @@
 
 ## Web & API
 
-| Legacy Package | .NET 8 Equivalent | Notes |
+| Legacy Package | .NET 10 Equivalent | Notes |
 | --- | --- | --- |
 | Microsoft.AspNet.Mvc | Built-in (Microsoft.AspNetCore.Mvc) | Part of framework |
 | Microsoft.AspNet.WebApi | Built-in (ASP.NET Core WebAPI) | Part of framework |
@@ -21,7 +21,7 @@
 
 ## Authentication & Security
 
-| Legacy Package | .NET 8 Equivalent | Notes |
+| Legacy Package | .NET 10 Equivalent | Notes |
 | --- | --- | --- |
 | Microsoft.AspNet.Identity | Microsoft.AspNetCore.Identity | API changes |
 | Microsoft.Owin.Security.* | Microsoft.AspNetCore.Authentication.* | Different package names |
@@ -29,7 +29,7 @@
 
 ## Logging
 
-| Legacy Package | .NET 8 Equivalent | Notes |
+| Legacy Package | .NET 10 Equivalent | Notes |
 | --- | --- | --- |
 | log4net | Serilog.AspNetCore or NLog.Web.AspNetCore | Consider switching |
 | NLog | NLog.Web.AspNetCore | Updated package |
@@ -37,14 +37,14 @@
 
 ## Validation
 
-| Legacy Package | .NET 8 Equivalent | Notes |
+| Legacy Package | .NET 10 Equivalent | Notes |
 | --- | --- | --- |
 | FluentValidation | FluentValidation.AspNetCore | Updated package |
 | DataAnnotations | DataAnnotations (built-in) | Same, different namespace |
 
 ## IoC / DI
 
-| Legacy Package | .NET 8 Equivalent | Notes |
+| Legacy Package | .NET 10 Equivalent | Notes |
 | --- | --- | --- |
 | Unity | Built-in DI (IServiceCollection) | No package needed |
 | Ninject | Built-in DI | No package needed |
@@ -53,14 +53,14 @@
 
 ## Mapping
 
-| Legacy Package | .NET 8 Equivalent | Notes |
+| Legacy Package | .NET 10 Equivalent | Notes |
 | --- | --- | --- |
 | AutoMapper | AutoMapper | Same package, update version |
 | - | Mapster | Lighter alternative |
 
 ## Caching
 
-| Legacy Package | .NET 8 Equivalent | Notes |
+| Legacy Package | .NET 10 Equivalent | Notes |
 | --- | --- | --- |
 | System.Web.Caching | Microsoft.Extensions.Caching.Memory | Different API |
 | System.Runtime.Caching | Microsoft.Extensions.Caching.Memory | Different API |
@@ -78,7 +78,7 @@
 
 ## Testing
 
-| Legacy Package | .NET 8 Equivalent | Notes |
+| Legacy Package | .NET 10 Equivalent | Notes |
 | --- | --- | --- |
 | NUnit (2.x) | NUnit (4.x) | Major version update |
 | xUnit | **xUnit** ✅ 首選測試框架 | .NET Core 官方範例使用 |
