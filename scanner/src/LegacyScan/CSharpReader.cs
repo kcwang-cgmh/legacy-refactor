@@ -239,7 +239,7 @@ internal static class CSharpReader
             switch (node)
             {
                 case InvocationExpressionSyntax invocation:
-                    if (CallOf(invocation.Expression, PackStrings(invocation.ArgumentList)) is { } call) method.Calls.Add(call);
+                    if (CallOf(invocation.Expression, PackStrings(invocation.ArgumentList, Catalog.ShowsMessage(invocation.Expression.ToString()))) is { } call) method.Calls.Add(call);
                     ReadProcedureArgument(invocation);
                     break;
                 case ObjectCreationExpressionSyntax creation:
@@ -254,9 +254,10 @@ internal static class CSharpReader
             }
         }
 
-        private static string PackStrings(ArgumentListSyntax? arguments) =>
+        /// <param name="keepsFirst">MessageBox.Show(message, "確認") 的第一個引數是變數也要記下來，才不會把標題當成訊息。</param>
+        private static string PackStrings(ArgumentListSyntax? arguments, bool keepsFirst = false) =>
             CallFact.PackArguments((arguments?.Arguments ?? []).Select((a, i) => (i, Flatten(a.Expression)))
-                .Where(a => a.Item2.HasText).Select(a => (a.i, a.Item2.Text)));
+                .Where(a => a.Item2.HasText || keepsFirst && a.i == 0).Select(a => (a.i, a.Item2.Text)));
 
         private static CallFact? CallOf(ExpressionSyntax expression, string arguments) => expression switch
         {
@@ -295,6 +296,10 @@ internal static class CSharpReader
             {
                 case MemberAccessExpressionSyntax m:
                     owner.AddProperty(new PropertyFact(Strip(m.Expression.ToString()), m.Name.Identifier.Text, ValueOf(assignment.Right)));
+                    break;
+                // 新版設計工具不寫 this.，視窗標題就是單獨一個 Text = "…"
+                case IdentifierNameSyntax { Identifier.Text: "Text" } when assignment.Parent is ExpressionStatementSyntax && !method.Locals.ContainsKey("Text"):
+                    owner.AddProperty(new PropertyFact("this", "Text", ValueOf(assignment.Right)));
                     break;
                 // new Button { Text = "儲存" }
                 case IdentifierNameSyntax name when assignment.Parent is InitializerExpressionSyntax { Parent: ObjectCreationExpressionSyntax creation }:

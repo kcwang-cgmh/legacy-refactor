@@ -43,7 +43,13 @@ internal static class Catalog
     public const string ActiveX = "ActiveX／COM 元件";
     public const string Office = "操作 Office";
     public const string ClickOnce = "ClickOnce 部署";
+    /// <summary>MessageBox.Show(…) 或 VB 的 MsgBox(…)。</summary>
+    public static bool ShowsMessage(string target) =>
+        target.EndsWith("MessageBox.Show", StringComparison.Ordinal) || target.Equals("MsgBox", StringComparison.OrdinalIgnoreCase);
+
     public const string Process = "執行外部程式";
+    public const string WindowsUser = "Windows 登入帳號";
+    public const string LocalFiles = "讀寫本機檔案";
 
     public static readonly Feature[] Features =
     [
@@ -56,6 +62,8 @@ internal static class Catalog
         new(WindowsApi, "確認用途，多半可以不搬", [], []),
         new(ActiveX, "找對應的網頁元件，或改由 API 處理", Names("AxHost"), []),
         new(Process, "瀏覽器不能開啟本機程式，要確認用途", [], []),
+        new(WindowsUser, "網頁讀不到，改用公司的登入機制", [], []),
+        new(LocalFiles, "網頁碰不到使用者電腦的檔案，要決定改放哪裡", Names("File Directory FileInfo DirectoryInfo FileStream StreamWriter StreamReader"), []),
         new("登錄檔", "改存到資料庫或使用者設定", Names("Registry RegistryKey"), []),
         new("檔案對話框", "改成網頁上傳與下載", Names("OpenFileDialog SaveFileDialog FolderBrowserDialog"), []),
         new("監看資料夾", "移到 API 端的背景工作", Names("FileSystemWatcher"), []),

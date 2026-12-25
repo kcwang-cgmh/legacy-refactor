@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace LegacyScan;
 
 /// <summary>把掃描結果寫成給人看的 Markdown：一份總覽，加上每個畫面一份。</summary>
@@ -36,6 +34,7 @@ internal static class ReportWriter
         Features(md, scan);
         Grids(md, scan);
         Tables(md, scan);
+        Startup(md, scan);
         SqlToReview(md, scan);
 
         md.Title(2, "這份報告看不到的事");
@@ -153,10 +152,18 @@ internal static class ReportWriter
         }));
     }
 
+    private static void Startup(Markdown md, ScanResult scan)
+    {
+        if (scan.Startup.Count == 0) return;
+        md.Title(2, "程式啟動時會執行的 SQL");
+        md.Line("不屬於任何畫面，但常常是登入或權限，會影響所有畫面。");
+        md.List(scan.Startup.Select(l => $"`{l.Id}`：{l.Via}").ToList(), 60);
+    }
+
     private static void SqlToReview(Markdown md, ScanResult scan)
     {
         var review = scan.Sql.Where(NeedsReview).ToList();
-        var unused = scan.Sql.Where(s => s.UsedBy.Count == 0).ToList();
+        var unused = scan.Sql.Where(s => s.UsedBy.Count == 0 && scan.Startup.All(l => l.Id != s.Id)).ToList();
         var unresolved = scan.Forms.SelectMany(f => f.Actions.Where(a => a.Unresolved.Count > 0).Select(a => $"`{a.Id}` 呼叫了 {string.Join("、", a.Unresolved)}")).Distinct().ToList();
         if (review.Count + unused.Count + unresolved.Count == 0) return;
 
@@ -219,9 +226,10 @@ internal static class ReportWriter
             md.Title(2, "SQL");
             foreach (var sql in ordered.Select(id => scan.Sql.First(s => s.Id == id)))
             {
-                var notes = new List<string> { $"`{sql.File}:{sql.Line}`", sql.Owner };
+                var notes = new List<string> { $"`{sql.Id}`", $"`{sql.File}:{sql.Line}`" };
                 if (sql.IsDynamic) notes.Add("⚠️ 有執行時才決定的內容");
                 if (sql.IsConditional) notes.Add("⚠️ 部分片段不一定會接上");
+                if (sql.Verb == SqlText.Script) notes.Add($"⚠️ 執行整個 SQL 檔，要打開檔案看內容{(sql.Writes.Count == 0 ? "" : $"。會異動 {Some(sql.Writes, 8)}")}");
                 md.Title(3, $"{numbers[sql.Id]}　{sql.Verb}");
                 md.Line(string.Join("　", notes));
                 var paths = form.Actions.SelectMany(a => a.Sql.Where(l => l.Id == sql.Id).Select(l => $"{Label(a.Control, a.Text)}：{l.Via}")).Distinct().ToList();
@@ -237,10 +245,10 @@ internal static class ReportWriter
         var actions = source.ToList();
         if (actions.Count == 0) return;
         md.Title(2, title);
-        md.Table(["操作", "事件", "處理的方法", "SQL", "會開啟", "桌面專屬功能"], actions.Select(a => new[]
+        md.Table(["編號", "操作", "處理的方法", "SQL", "會開啟", "桌面專屬功能"], actions.Select(a => new[]
         {
+            $"`{a.Id}`",
             Label(a.Control, a.Text),
-            a.Event,
             (a.HandlerFound ? $"{a.Handler} `{a.File}:{a.Line}`" : $"{a.Handler}（不在這份程式碼裡）") + (a.InheritedFrom is null ? "" : $"，繼承自 {a.InheritedFrom}"),
             string.Join("、", a.Sql.Select(s => numbers[s.Id]).Distinct()) + (a.Unresolved.Count == 0 ? "" : $" ❓可能還有：{string.Join("、", a.Unresolved)}"),
             string.Join("、", a.Opens),
@@ -250,7 +258,7 @@ internal static class ReportWriter
         var messages = actions.Where(a => a.Messages.Count > 0).ToList();
         if (messages.Count == 0) return;
         md.Line("會跳出的訊息，常常就是檢查規則：");
-        md.List(messages.SelectMany(a => a.Messages.Select(m => $"{Label(a.Control, a.Text)}：「{m}」")).ToList(), 60);
+        md.List(messages.SelectMany(a => a.Messages.Select(m => $"{Label(a.Control, a.Text)}：「{m}」")).Distinct().ToList(), 60);
     }
 
     // ---- 共用 ----
@@ -266,46 +274,5 @@ internal static class ReportWriter
     {
         var all = items.Distinct().ToList();
         return string.Join("、", all.Take(max)) + (all.Count > max ? $" 等 {all.Count} 個" : "");
-    }
-
-    private sealed class Markdown
-    {
-        private readonly StringBuilder _text = new();
-
-        public void Title(int level, string text) => _text.Append('#', level).Append(' ').Append(OneLine(text)).Append("\n\n");
-
-        public void Line(string text) => _text.Append(text).Append("\n\n");
-
-        public void List(IReadOnlyList<string> items, int max)
-        {
-            if (items.Count == 0) return;
-            foreach (var item in items.Take(max)) _text.Append("- ").Append(OneLine(item)).Append('\n');
-            if (items.Count > max) _text.Append($"- …還有 {items.Count - max} 個，完整清單在 scan.json\n");
-            _text.Append('\n');
-        }
-
-        public void Table(string[] header, IEnumerable<string[]> rows)
-        {
-            Row(header);
-            Row(header.Select(_ => "---"));
-            foreach (var row in rows) Row(row.Select(Cell));
-            _text.Append('\n');
-        }
-
-        public void CodeBlock(string language, string text)
-        {
-            // 內容本身有 ``` 時，外框要更長
-            var fence = text.Contains("```") ? "``````" : "```";
-            _text.Append($"{fence}{language}\n{text}\n{fence}\n\n");
-        }
-
-        private void Row(IEnumerable<string> cells) => _text.Append("| ").AppendJoin(" | ", cells).Append(" |\n");
-
-        // 控制項文字來自舊程式，可能含有會弄壞表格的符號
-        private static string Cell(string text) => OneLine(text).Replace("|", "\\|").Replace("<", "&lt;");
-
-        private static string OneLine(string text) => string.Join(' ', text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
-
-        public override string ToString() => _text.ToString();
     }
 }

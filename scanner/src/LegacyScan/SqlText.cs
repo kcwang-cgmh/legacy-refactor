@@ -52,6 +52,23 @@ internal static partial class SqlText
         return !isShouting && names.Any(EnglishWords.Contains) ? null : info;
     }
 
+    /// <summary>整個 .sql 檔。裡面會有很多段，只整理出讀寫哪些資料表。</summary>
+    public static SqlInfo AnalyzeScript(string text)
+    {
+        const int limit = 2_000_000; // 匯出的資料可能很大，前面的部分已足夠看出用到哪些資料表
+        var clean = Literals().Replace(Comments().Replace(text.Length > limit ? text[..limit] : text, " "), "''");
+        var tokens = Tokens().Matches(clean).Select(m => m.Value).ToList();
+        return Collect(Script, tokens, tokens.Select(t => t.ToUpperInvariant()).ToList());
+    }
+
+    /// <summary>程式讀取 .sql 檔來執行，真正的內容在那個檔案裡。</summary>
+    public const string Script = "SCRIPT";
+
+    [GeneratedRegex(@"^[^\n<>|*?""]{1,200}\.sql$", RegexOptions.IgnoreCase)]
+    private static partial Regex ScriptPath();
+
+    public static bool IsScriptPath(string text) => ScriptPath().IsMatch(text.Trim());
+
     private static string? FindVerb(List<string> tokens, List<string> upper)
     {
         if (LooksLikeSql(upper[0], tokens, upper)) return upper[0];
@@ -67,7 +84,7 @@ internal static partial class SqlText
         var isShouting = tokens[0] == verb;
         return verb switch
         {
-            "SELECT" => upper[1] != "FROM" && upper.Contains("FROM") || (isShouting && tokens.Any(t => t is "," or "*" || t.Contains('.'))),
+            "SELECT" => upper[1] != "FROM" && upper.Contains("FROM") || (isShouting && tokens.Any(t => t is "," or "*" || t.Contains('.')) || upper is [_, _, "(", .., ")"] or [_, _, "(", .., ")", ";"]),
             "INSERT" => upper[1] is "INTO" or "ALL" or "FIRST",
             "UPDATE" => upper.Contains("SET") && upper.Count > 3 && tokens.Contains("="),
             "DELETE" => upper[1] == "FROM" ? upper.Count > 2 : upper.Contains("WHERE") || (isShouting && upper.Count == 2 && tokens[1] == upper[1]),
@@ -134,13 +151,15 @@ internal static partial class SqlText
                     if ((previous is "INSERT" or "MERGE" || statement == "INSERT" && At(1) is "ALL" or "FIRST") && IsName(i + 1)) { writes.Add(Normalize(tokens[i + 1])); state = State.None; }
                     continue;
                 case "UPDATE":
-                    if (previous != "FOR" && At(i + 1) is not ("SET" or "OF" or "") && IsName(i + 1)) writes.Add(Normalize(tokens[i + 1]));
+                    if (previous is not ("FOR" or "ON") && At(i + 1) is not ("SET" or "OF" or "") && IsName(i + 1)) writes.Add(Normalize(tokens[i + 1]));
                     continue;
                 case "DELETE":
-                    if (At(i + 1) is not ("FROM" or "WHERE" or "") && IsName(i + 1)) writes.Add(Normalize(tokens[i + 1]));
+                    if (previous != "ON" && At(i + 1) is not ("FROM" or "WHERE" or "") && IsName(i + 1)) writes.Add(Normalize(tokens[i + 1]));
                     continue;
                 case "TABLE" when previous is "TRUNCATE" or "CREATE" or "ALTER" or "DROP" or "LOCK" or "TEMPORARY":
-                    if (IsName(i + 1)) writes.Add(Normalize(tokens[i + 1]));
+                    var name = i + 1;
+                    while (At(name) is "IF" or "NOT" or "EXISTS") name++;
+                    if (IsName(name)) writes.Add(Normalize(tokens[name]));
                     continue;
                 case "AS" when verb == "WITH" && At(i + 1) == "(":
                     withNames.Add(Normalize(previous == ")" ? NameBeforeColumns(tokens, i - 1) : tokens[i - 1]));

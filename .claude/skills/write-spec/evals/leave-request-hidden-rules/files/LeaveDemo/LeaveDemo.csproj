@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup><OutputType>WinExe</OutputType><RootNamespace>LeaveDemo</RootNamespace><TargetFrameworkVersion>v4.5</TargetFrameworkVersion></PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" /><Reference Include="System.Data" /><Reference Include="Oracle.ManagedDataAccess" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Session.cs" />
+    <Compile Include="LeaveForm.cs" />
+    <Compile Include="LeaveForm.Designer.cs" />
+    <Compile Include="ApproveForm.cs" />
+    <Compile Include="ApproveForm.Designer.cs" />
+    <Compile Include="LeaveRules.cs" />
+    <Compile Include="LeaveDao.cs" />
+    <Compile Include="Mailer.cs" />
+  </ItemGroup>
+</Project>

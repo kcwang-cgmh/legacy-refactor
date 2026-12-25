@@ -58,7 +58,8 @@ internal sealed class SourceTree
 
         var strictBig5 = Encoding.GetEncoding(950, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
         // 正常的 Big5 文字不會有控制字元；有的話多半是西歐編碼，例如 0x80 是歐元符號
-        if (TryDecode(strictBig5, bytes) is { } big5 && !big5.Any(c => c is >= '\u0080' and <= '\u009F')) return (big5, FileEncoding.Big5);
+        if (TryDecode(strictBig5, bytes) is { } big5)
+            return big5.Any(c => c is >= '\u0080' and <= '\u009F') ? (Encoding.GetEncoding(1252).GetString(bytes), FileEncoding.Uncertain) : (big5, FileEncoding.Big5);
 
         return (Encoding.GetEncoding(950).GetString(bytes), FileEncoding.Uncertain);
     }

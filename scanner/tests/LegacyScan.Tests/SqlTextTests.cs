@@ -64,6 +64,7 @@ public class SqlTextTests
     [InlineData("Begin")]
     [InlineData("With best regards")]
     [InlineData("Execute")]
+    [InlineData("Select (one)")]
     [InlineData("Set the default printer")]
     [InlineData("Set a value; select one from the list")]
     [InlineData("Create table")]

@@ -102,7 +102,69 @@ public class ReaderTests
     [Fact]
     public void 西歐編碼不會誤判成Big5()
     {
-        Assert.Equal(FileEncoding.Uncertain, SourceTree.Decode([.. "Price ("u8, 0x80, .. ")"u8]).Encoding);
+        Assert.Equal(("Price (€)", FileEncoding.Uncertain), SourceTree.Decode([.. "Price ("u8, 0x80, .. ")"u8]));
+    }
+
+    [Fact]
+    public void 讀取SQL檔來執行也要列出來()
+    {
+        using var project = new TempProject()
+            .File("RunForm.cs", """
+                public class RunForm : Form
+                {
+                    public RunForm() { btnRun.Click += new EventHandler(btnRun_Click); }
+                    private void btnRun_Click(object s, EventArgs e) { Db.Run(System.IO.File.ReadAllText("Scripts/Schema.sql")); }
+                }
+                """)
+            .File("Scripts/Schema.sql", "DROP TABLE IF EXISTS dbo.Product;\nGO\nCREATE TABLE dbo.Category (Id INT REFERENCES dbo.Kind (Id) ON DELETE CASCADE ON UPDATE NO ACTION);\nINSERT INTO dbo.Category VALUES (1)");
+
+        var scan = Scanner.Scan(project.Folder);
+
+        var script = Assert.Single(scan.Sql);
+        Assert.Equal(("SCRIPT", "Scripts/Schema.sql"), (script.Verb, script.Text));
+        Assert.Equal(["DBO.CATEGORY", "DBO.PRODUCT"], script.Writes);
+        Assert.Equal(["RunForm"], script.UsedBy);
+        Assert.Equal(["讀寫本機檔案"], scan.Forms.Single().Features);
+    }
+
+    [Theory]
+    [InlineData("""var m = ""; if (a) m = "沒有變更"; else m = "已儲存"; MessageBox.Show(m, "確認");""", "沒有變更|已儲存")]
+    [InlineData("""MessageBox.Show(ex.Message, "錯誤");""", "{ex.Message}")]
+    [InlineData("""MessageBox.Show(this, "存檔失敗", "錯誤");""", "存檔失敗")]
+    [InlineData("""Form owner = this; MessageBox.Show(owner, "存檔失敗", "錯誤");""", "存檔失敗")]
+    public void 訊息先存進變數也列得出來而且不會抓成標題(string body, string expected)
+    {
+        Assert.Equal(expected.Split('|'), TempProject.ScanHandler(body).Forms.Single().Actions.Single().Messages);
+    }
+
+    [Fact]
+    public void VB的訊息先存進變數也列得出來()
+    {
+        var scan = TempProject.Scan("A.vb", """
+            Public Class A
+                Inherits Form
+                Private Sub btn_Click(s As Object, e As EventArgs) Handles btn.Click
+                    Dim m As String = "沒有變更"
+                    MsgBox(m, MsgBoxStyle.OkOnly, "確認")
+                End Sub
+            End Class
+            """);
+
+        Assert.Equal(["沒有變更"], scan.Forms.Single().Actions.Single().Messages);
+    }
+
+    [Fact]
+    public void 新版設計工具不寫this的標題也讀得到()
+    {
+        Assert.Equal("商品目錄", TempProject.Scan("A.cs", """public class A : Form { void InitializeComponent() { Text = "商品目錄"; } }""").Forms.Single().Title);
+    }
+
+    [Theory]
+    [InlineData("var u = Environment.UserName;")]
+    [InlineData("var u = System.Security.Principal.WindowsIdentity.GetCurrent().Name;")]
+    public void 用Windows帳號當身分要列出來(string body)
+    {
+        Assert.Equal(["Windows 登入帳號"], TempProject.ScanHandler(body).Forms.Single().Features);
     }
 
     [Theory]

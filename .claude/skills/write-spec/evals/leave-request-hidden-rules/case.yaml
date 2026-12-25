@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: leave-request-hidden-rules
+expected_outcome: |
+  請假申請與假單核准的功能規格。藏在設計檔、SQL、權限判斷和共用類別裡的規則都有寫到，
+  看不到或猜測的內容列成問題，並且通過 legacy-scan check。
+context:
+  scaffold_script: place-files.sh

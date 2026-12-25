@@ -222,7 +222,7 @@ internal static class VisualBasicReader
             switch (node)
             {
                 case InvocationExpressionSyntax { Expression: { } target } invocation:
-                    if (CallOf(target, PackStrings(invocation.ArgumentList)) is { } call) method.Calls.Add(call);
+                    if (CallOf(target, PackStrings(invocation.ArgumentList, Catalog.ShowsMessage(target.ToString()))) is { } call) method.Calls.Add(call);
                     var arguments = invocation.ArgumentList?.Arguments ?? [];
                     if (arguments.Count > 1 && arguments.Skip(1).Any(a => a.GetExpression() is { } e && IsProcedureType(e))) AddProcedure(arguments[0].GetExpression());
                     break;
@@ -238,9 +238,10 @@ internal static class VisualBasicReader
             }
         }
 
-        private static string PackStrings(ArgumentListSyntax? arguments) =>
+        /// <param name="keepsFirst">MsgBox(message, …, "確認") 的第一個引數是變數也要記下來，才不會把標題當成訊息。</param>
+        private static string PackStrings(ArgumentListSyntax? arguments, bool keepsFirst = false) =>
             CallFact.PackArguments((arguments?.Arguments ?? []).Select((a, i) => (i, a.GetExpression() is { } e ? Flatten(e) : default))
-                .Where(a => a.Item2.HasText).Select(a => (a.i, a.Item2.Text)));
+                .Where(a => a.Item2.HasText || keepsFirst && a.i == 0 && a.Item2.Text is not null).Select(a => (a.i, a.Item2.Text)));
 
         private static CallFact? CallOf(ExpressionSyntax expression, string arguments) => expression switch
         {

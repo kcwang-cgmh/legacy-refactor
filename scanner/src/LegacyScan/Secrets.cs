@@ -29,6 +29,16 @@ internal static partial class Secrets
         return IdentifiedBy().Replace(text, "$1***");
     }
 
+    [GeneratedRegex(@"(\w*(?:password|passwd|pwd)\w*(?:\s+As\s+String)?\s*=\s*)""[^""]+""", RegexOptions.IgnoreCase)]
+    private static partial Regex HardCoded();
+
+    /// <summary>遮掉一行原始碼或設定檔裡的密碼。寧可多遮。</summary>
+    public static string MaskSource(string line)
+    {
+        line = AppSetting().Replace(Mask(line), m => SecretName().IsMatch(m.Groups[1].Value) ? m.Value.Replace($"\"{m.Groups[2].Value}\"", "\"***\"") : m.Value);
+        return HardCoded().Replace(line, "$1\"***\"");
+    }
+
     /// <summary>程式中的字串是否帶有寫死的密碼。</summary>
     public static bool IsConnectionWithPassword(string text) =>
         ConnectionString().IsMatch(text) && Assignment().IsMatch(text);

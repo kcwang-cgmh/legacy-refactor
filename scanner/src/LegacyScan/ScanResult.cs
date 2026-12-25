@@ -1,6 +1,6 @@
 namespace LegacyScan;
 
-// 輸出格式（scan.json）。後續整理規格、檢查遺漏都會讀它，改欄位時要更新 SchemaVersion。
+// 輸出格式（scan.json）。給其他程式讀取用，改欄位時要更新 SchemaVersion。
 
 public sealed record ScanResult(
     int SchemaVersion,
@@ -11,6 +11,7 @@ public sealed record ScanResult(
     IReadOnlyList<SqlEntry> Sql,
     IReadOnlyList<TableUse> Tables,
     IReadOnlyList<FeatureUse> Features,
+    IReadOnlyList<SqlLink> Startup,
     IReadOnlyList<Location> Secrets)
 {
     public const int CurrentSchema = 1;
@@ -86,7 +87,7 @@ public sealed record GridInfo(
     bool VirtualMode,
     IReadOnlyList<string> Columns);
 
-/// <param name="Verb">SELECT、INSERT…；直接呼叫 Stored Procedure 時是 PROCEDURE。</param>
+/// <param name="Verb">SELECT、INSERT…；直接呼叫 Stored Procedure 時是 PROCEDURE；讀取 .sql 檔來執行時是 SCRIPT，Text 是檔案路徑。</param>
 /// <param name="IsDynamic">含有執行時才決定的內容，在 Text 裡以 {…} 表示。</param>
 /// <param name="IsConditional">有些片段在 if 或迴圈裡，不一定每次都會接上。</param>
 public sealed record SqlEntry(

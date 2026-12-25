@@ -10,6 +10,9 @@ public static partial class Scanner
     [GeneratedRegex(@"^[\p{L}_][\w$#]*(\.[\p{L}_][\w$#]*){0,3}$")]
     private static partial Regex ProcedurePattern();
 
+    [GeneratedRegex(@"^\{\w+\}$")]
+    private static partial Regex VariablePattern();
+
     /// <summary>「儲存(&S)」的快速鍵標記。</summary>
     [GeneratedRegex(@"\(&\w\)|&(?=\w)")]
     private static partial Regex Mnemonic();
@@ -58,6 +61,7 @@ public static partial class Scanner
                 sql,
                 Tables(sql),
                 Features(),
+                Startup(),
                 _secrets.Distinct().OrderBy(s => s.File, StringComparer.Ordinal).ThenBy(s => s.Line).Select(s => new Location(s.File, s.Line, s.Reason)).ToList());
         }
 
@@ -231,16 +235,23 @@ public static partial class Scanner
                 reach.SelectMany(SqlOf).DistinctBy(s => s.Id).ToList(),
                 Ids(reach.SelectMany(r => r.Opens)),
                 FeaturesNear(reach).Where(c => c != Catalog.Database).Distinct().Order(StringComparer.Ordinal).ToList(),
-                reach.SelectMany(r => r.Methods).Where(v => v.IsNear).SelectMany(v => v.Method.Calls).Select(MessageOf).OfType<string>().Distinct().ToList(),
+                reach.SelectMany(r => r.Methods).Where(v => v.IsNear).SelectMany(v => v.Method.Calls.SelectMany(c => MessagesOf(v.Method, c))).Distinct().ToList(),
                 reach.SelectMany(r => r.Unresolved).Where(_databaseMethods.Contains).Distinct().Order(StringComparer.Ordinal).ToList());
         }
 
-        /// <summary>MessageBox.Show("…") 或 VB 的 MsgBox("…")。</summary>
-        private static string? MessageOf(CallFact call)
+        /// <summary>跳出的訊息。先存進變數才顯示的，找出同一個方法裡存進那個變數的每一種內容。</summary>
+        private static IEnumerable<string> MessagesOf(MethodFact method, CallFact call)
         {
-            var isMessage = call.Name == "Show" && call.Receiver?.Names.EndsWith("MessageBox", StringComparison.Ordinal) == true
-                || call.Receiver is null && call.Name.Equals("MsgBox", StringComparison.OrdinalIgnoreCase);
-            return isMessage && call.StringArguments.FirstOrDefault().Text is { } text ? Secrets.Mask(text) : null;
+            if (!Catalog.ShowsMessage(call.Receiver is null ? call.Name : $"{call.Receiver.Names}.{call.Name}")) return [];
+            foreach (var (_, text) in call.StringArguments)
+            {
+                if (!VariablePattern().IsMatch(text)) return [Secrets.Mask(text)];
+                var name = text[1..^1];
+                var values = method.Strings.Where(s => s.Text.Length > 0 && s.AssignedTo == name).Select(s => Secrets.Mask(s.Text)).ToList();
+                // 內容由別的地方傳進來就查不到。其他型別的變數是視窗，例如 MessageBox.Show(this, "…")，要往後找
+                if (values.Count > 0 || method.Locals.TryGetValue(name, out var local) && local.Type is "string" or "String" or null) return values;
+            }
+            return [];
         }
 
         private IEnumerable<string> ButtonsWithoutHandler(TypeInfo type, List<ActionInfo> actions) =>
@@ -319,6 +330,12 @@ public static partial class Scanner
         /// <summary>名稱對得上「會用到資料庫的方法」時，才把無法判斷的呼叫列出來，否則雜訊太多。</summary>
         private HashSet<string> _databaseMethods = [];
 
+        /// <summary>程式一啟動就執行的，例如讀取使用者的權限。不屬於任何畫面，但常常影響所有畫面。</summary>
+        private List<SqlLink> Startup() =>
+            _index.Types.Where(t => !_forms.ContainsKey(t))
+                .SelectMany(t => t.Methods.Where(m => m.IsCallable && (m.Name.Equals("Main", t.Comparison) || t.Name == "MyApplication" && m.Name.EndsWith("_Startup", StringComparison.OrdinalIgnoreCase))).Select(m => _calls.From(t, m)))
+                .SelectMany(SqlOf).DistinctBy(s => s.Id).ToList();
+
         private IEnumerable<SqlLink> SqlOf(CallGraph.Reach reach) =>
             reach.Methods.Where(v => _sql.ContainsKey(v.Method)).SelectMany(v => _sql[v.Method].Select(s => new SqlLink(s.Id, string.Join(" → ", v.Path))))
                 .Concat(reach.Adapters.SelectMany(a => a.Adapter.Methods.SelectMany(m => _sql.GetValueOrDefault(m) ?? [])
@@ -332,8 +349,10 @@ public static partial class Scanner
                 foreach (var method in type.Methods)
                 {
                     foreach (var site in method.Strings)
-                        if (SqlText.Analyze(site.Text) is { } info)
-                            Add(type, method, info.Verb, site.Text, site.Line, site.IsDynamic, site.IsConditional, info);
+                    {
+                        if (SqlText.Analyze(site.Text) is { } info) Add(type, method, info.Verb, site.Text, site.Line, site.IsDynamic, site.IsConditional, info);
+                        else if (SqlText.IsScriptPath(site.Text)) AddScript(type, method, site);
+                    }
 
                     foreach (var procedure in method.ProcedureNames)
                     {
@@ -367,6 +386,16 @@ public static partial class Scanner
         {
             if (_sql.GetValueOrDefault(method)?.Any(s => s.Verb == "PROCEDURE" && s.Text == procedure) != true)
                 Add(type, method, "PROCEDURE", procedure, line, procedure.Contains('{'), false, new SqlInfo("PROCEDURE", [], [], [procedure]));
+        }
+
+        /// <summary>File.ReadAllText("Schema.sql") 之後執行。內容不在程式碼裡，漏掉的話會看不到它刪了哪些資料表。</summary>
+        private void AddScript(TypeInfo type, MethodFact method, StringSite site)
+        {
+            var name = site.Text.Trim().Replace('\\', '/');
+            var file = tree.Files.FirstOrDefault(f => f.EndsWith("/" + name, StringComparison.OrdinalIgnoreCase) || f.Equals(name, StringComparison.OrdinalIgnoreCase))
+                ?? (tree.Files.Where(f => Path.GetFileName(f).Equals(Path.GetFileName(name), StringComparison.OrdinalIgnoreCase)).ToList() is [var only] ? only : null);
+            var info = file is not null && tree.Read(file) is { } content ? SqlText.AnalyzeScript(content.Text) : new SqlInfo(SqlText.Script, [], [], []);
+            Add(type, method, SqlText.Script, file ?? site.Text, site.Line, site.IsDynamic, site.IsConditional, info);
         }
 
         private void Add(TypeInfo type, MethodFact method, string verb, string text, int line, bool isDynamic, bool isConditional, SqlInfo info)
@@ -436,6 +465,8 @@ public static partial class Scanner
             if (simple == "CreateObject") return use.Member is { } id && Regex.IsMatch(id, "^(Excel|Word|Outlook|PowerPoint)\\.") ? Catalog.Office : Catalog.ActiveX;
             if (_index.Resolve(use.Type, type).Count > 0) return null;
             if (simple == "Process" && use.Member == "Start") return Catalog.Process;
+            if (simple == "Environment" && use.Member is "UserName" or "UserDomainName" || simple == "WindowsIdentity" && use.Member == "GetCurrent") return Catalog.WindowsUser;
+            if (simple is "Image" or "Bitmap" or "Icon" && use.Member == "FromFile") return Catalog.LocalFiles;
             if (Catalog.Connections.Contains(simple)) return Catalog.Database;
             if (use.Member is null && Regex.IsMatch(use.Type, @"^(Ax[A-Z]\w*Lib\.|AxInterop\.)?Ax[A-Z]\w+$")) return Catalog.ActiveX;
             return Catalog.Features.FirstOrDefault(f => f.Types.Contains(simple))?.Category;
