@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/LegacyScan/LegacyScan.csproj" />
+  <Project Path="tests/LegacyScan.Tests/LegacyScan.Tests.csproj" />
+</Solution>

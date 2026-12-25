@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <data name="btnFind.Text" xml:space="preserve">
+    <value>尋找</value>
+  </data>
+  <data name="$this.Text" xml:space="preserve">
+    <value>客戶查詢</value>
+  </data>
+</root>

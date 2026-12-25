@@ -1,0 +1,5 @@
+bin/
+obj/
+*.nupkg
+# 掃描結果等同原始碼，不要放進版本控制
+legacy-scan-output/
