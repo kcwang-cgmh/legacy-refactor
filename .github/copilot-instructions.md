@@ -8,20 +8,21 @@
 
 ## Project Context
 
-本專案協助團隊將 .NET Framework 舊專案遷移至 .NET 10。工作流程分三步驟：
+本專案協助團隊將 .NET Framework 舊專案遷移至 .NET 10，做法是先整理規格，再寫新程式：
 
-1. `/analyze-legacy` — 分析 legacy-codes/ 中的舊專案，產出分析報告
-2. `/plan-refactor` — 根據分析報告產出遷移計畫
-3. `/start-refactor` — 建立新專案並依計畫執行遷移
+1. `/write-spec` — 掃描舊專案，整理成同仁可以確認的功能規格，並檢查有沒有遺漏
+2. 同仁確認規格
+3. 依照確認過的規格寫新程式（還沒有對應的 skill）
 
 ## Key Files
 
 | Path | Purpose |
 |------|---------|
+| `scanner/` | 掃描舊專案、檢查規格遺漏的工具 |
 | `legacy-codes/` | 放置要遷移的 .NET Framework 舊專案（可多個子目錄） |
-| `docs/{project-name}/analysis-report.md` | 分析報告（由 /analyze-legacy 產出，按專案分類） |
-| `docs/{project-name}/migration-plan.md` | 遷移計畫（由 /plan-refactor 產出，按專案分類） |
-| `docs/{project-name}/.migration-progress.json` | 遷移進度追蹤（由 /start-refactor 管理） |
+| `docs/{project-name}/analysis-report.md` | 分析報告（由 vscode-extension 的舊流程產出，按專案分類） |
+| `docs/{project-name}/migration-plan.md` | 遷移計畫（由 vscode-extension 的舊流程產出，按專案分類） |
+| `docs/{project-name}/.migration-progress.json` | 遷移進度追蹤（由 vscode-extension 的舊流程管理） |
 | `refactored-projects/{project-name}/` | 遷移後的新 .NET 10 專案 |
 
 ## Development Commands
